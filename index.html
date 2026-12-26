@@ -3,235 +3,574 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>စကန်ဖတ် မှတ်တမ်း (Aligned Scan Output)</title>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <title>ကျောင်းသားကတ် ထုတ်ယူရန် - ပါဠိသိပ္ပံကျောင်းတိုက်</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #0f172a;
-            --card: #111827;
-            --border: #334155;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --accent: #f59e0b;
-            --ok: #22c55e;
+            --green-dark: #14532d;
+            --green-mid: #166534;
+            --gold: #c8a238;
+            --gold-light: #f3e5ab;
+            --cream: #fbf7e8;
+            --ink: #111827;
         }
+
         * { box-sizing: border-box; }
+
         body {
             margin: 0;
             padding: 24px;
-            background: var(--bg);
-            color: var(--text);
+            background: #0f172a;
+            color: #f8fafc;
             font-family: "Noto Sans Myanmar", sans-serif;
         }
-        .wrap {
-            max-width: 720px;
+
+        .app-layout {
+            max-width: 1380px;
             margin: 0 auto;
+            display: grid;
+            grid-template-columns: 390px 1fr;
+            gap: 24px;
+            align-items: start;
         }
-        .panel {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
+
+        /* Form Panel */
+        .form-panel {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
             padding: 20px;
-            margin-bottom: 18px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.35);
         }
-        h2 {
-            margin: 0 0 12px;
+
+        .form-panel h2 {
+            margin: 0 0 14px;
             font-size: 18px;
-            color: var(--accent);
+            color: #facc15;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
         }
-        .controls {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
+
+        .field {
+            margin-bottom: 12px;
         }
-        input {
-            flex: 1;
-            min-width: 220px;
-            padding: 10px 12px;
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .field input[type="text"],
+        .field textarea {
+            width: 100%;
+            padding: 9px 12px;
             border-radius: 8px;
-            border: 1px solid var(--border);
-            background: #0b1220;
-            color: var(--text);
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #f8fafc;
+            font-family: inherit;
             font-size: 14px;
         }
-        button {
-            padding: 10px 16px;
-            border: 0;
+
+        .field input[type="file"] {
+            width: 100%;
+            font-size: 12.5px;
+            color: #e2e8f0;
+            background: #0f172a;
+            padding: 7px;
             border-radius: 8px;
-            background: var(--accent);
-            color: #111827;
+            border: 1px dashed #64748b;
+        }
+
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        button {
+            padding: 11px 14px;
+            border: 0;
+            border-radius: 10px;
+            font-family: inherit;
             font-weight: 700;
+            font-size: 14px;
             cursor: pointer;
         }
-        button.secondary {
+
+        .btn-gold { background: #eab308; color: #0f172a; }
+        .btn-green { background: #16a34a; color: #ffffff; }
+        .btn-slate { background: #334155; color: #f8fafc; grid-column: span 2; }
+
+        /* Preview Panel */
+        .preview-panel {
             background: #1e293b;
-            color: var(--text);
-            border: 1px solid var(--border);
-        }
-
-        /* ၁။ Grid / Table ပုံစံ (အညီညာဆုံးနှင့် ဖတ်ရအလွယ်ဆုံး) */
-        .scan-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-variant-numeric: tabular-nums;
-        }
-        .scan-table th,
-        .scan-table td {
-            padding: 10px 12px;
-            border-bottom: 1px solid #1e293b;
-            vertical-align: top;
-        }
-        .scan-table th {
-            width: 170px;
-            text-align: left;
-            color: var(--muted);
-            font-weight: 600;
-            white-space: nowrap;
-        }
-        .scan-table td {
-            color: var(--text);
-            font-weight: 600;
-        }
-
-        /* ၂။ Plain Text / Receipt / Copy လုပ်ရန် အညီအညာ Box */
-        .receipt-box {
-            margin: 0;
-            padding: 16px;
-            border-radius: 10px;
-            background: #050811;
-            border: 1px dashed var(--border);
-            color: #e2e8f0;
-            font-family: "JetBrains Mono", "Noto Sans Myanmar", monospace;
-            font-size: 13.5px;
-            line-height: 1.75;
-            white-space: pre;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 20px;
             overflow-x: auto;
-            font-variant-numeric: tabular-nums;
         }
-        .status {
-            margin-top: 8px;
+
+        .preview-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .preview-top span {
+            color: #94a3b8;
             font-size: 13px;
-            color: var(--ok);
-            min-height: 20px;
+        }
+
+        /* ================= STUDENT CARD (16:9 Landscape) ================= */
+        .id-card {
+            width: 960px;
+            height: 540px;
+            position: relative;
+            background:
+                radial-gradient(circle at center, rgba(200,162,56,0.14) 0%, rgba(200,162,56,0.03) 55%, transparent 72%),
+                linear-gradient(180deg, #fffdf5 0%, var(--cream) 100%);
+            border: 10px solid var(--gold);
+            outline: 4px solid var(--green-dark);
+            border-radius: 8px;
+            overflow: hidden;
+            color: var(--ink);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        /* Corner decorative flourishes */
+        .corner {
+            position: absolute;
+            width: 68px;
+            height: 68px;
+            border: 4px solid var(--gold);
+            z-index: 4;
+            pointer-events: none;
+        }
+        .corner.tl { top: 8px; left: 8px; border-right: 0; border-bottom: 0; border-top-left-radius: 18px; }
+        .corner.tr { top: 8px; right: 8px; border-left: 0; border-bottom: 0; border-top-right-radius: 18px; }
+        .corner.bl { bottom: 8px; left: 8px; border-right: 0; border-top: 0; border-bottom-left-radius: 18px; }
+        .corner.br { bottom: 8px; right: 8px; border-left: 0; border-top: 0; border-bottom-right-radius: 18px; }
+
+        /* Header Banner */
+        .card-header {
+            background: linear-gradient(90deg, var(--green-dark), var(--green-mid), var(--green-dark));
+            border-bottom: 5px solid var(--gold);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            height: 134px;
+        }
+
+        .logo-frame {
+            width: 102px;
+            height: 102px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 4px solid var(--gold);
+            padding: 4px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .logo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        .school-titles {
+            flex: 1;
+            text-align: center;
+            color: #ffffff;
+            padding-right: 60px;
+        }
+
+        .school-titles .main-name {
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1.25;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.35);
+        }
+
+        .school-titles .sub-name {
+            font-size: 23px;
+            font-weight: 700;
+            color: var(--gold-light);
+            margin-top: 2px;
+        }
+
+        /* Card Title Row */
+        .card-subtitle-row {
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 26px;
+            padding: 14px 28px 6px;
+            border-bottom: 2px solid rgba(20,83,45,0.18);
+            margin: 0 26px;
+        }
+
+        .grade-text {
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 34px;
+            font-weight: 800;
+            color: var(--green-dark);
+        }
+
+        .card-en-title {
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 38px;
+            font-weight: 800;
+            color: var(--green-dark);
+            letter-spacing: 0.5px;
+        }
+
+        /* Body Grid */
+        .card-body {
+            display: grid;
+            grid-template-columns: 235px 1fr;
+            gap: 28px;
+            padding: 18px 34px 10px;
+            height: 298px;
+            align-items: center;
+        }
+
+        .photo-frame {
+            width: 220px;
+            height: 264px;
+            border: 5px solid var(--green-dark);
+            outline: 3px solid var(--gold);
+            background: linear-gradient(180deg, #dbeafe, #eff6ff);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .info-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 27px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 185px 22px 1fr;
+            align-items: baseline;
+        }
+
+        .info-label { color: #0f172a; }
+        .info-colon { text-align: center; color: var(--green-dark); }
+        .info-value { color: #111827; word-break: break-word; }
+
+        /* Footer */
+        .card-footer {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 10px 36px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            font-size: 21px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .principal-sign {
+            min-width: 220px;
+            text-align: center;
+            border-top: 2px solid #334155;
+            padding-top: 4px;
+        }
+
+        @media (max-width: 1120px) {
+            .app-layout { grid-template-columns: 1fr; }
+        }
+
+        @media print {
+            body { background: #fff; padding: 0; }
+            .form-panel, .preview-top { display: none; }
+            .preview-panel { border: 0; padding: 0; background: #fff; }
+            .id-card { box-shadow: none; }
         }
     </style>
 </head>
 <body>
-<div class="wrap">
 
-    <div class="panel">
-        <h2>စကန်ဖတ် စမ်းသပ်ထည့်သွင်းရန်</h2>
-        <div class="controls">
-            <input id="scanInput" type="text" placeholder="QR/Text ထည့်ပါ (ဥပမာ- ID:MM-001|NAME:ဦးသုမင်္ဂလ|TOWN:ရန်ကုန်|STATUS:OK)">
-            <button onclick="applyScan()">ညှိပြီးပြပါ</button>
-            <button class="secondary" onclick="copyReceipt()">စာသား ကူးယူမည်</button>
+<div class="app-layout">
+    <!-- Left: Input Form -->
+    <div class="form-panel">
+        <h2>ကျောင်းသားကတ် အချက်အလက်ဖြည့်ရန်</h2>
+
+        <div class="field">
+            <label>ကျောင်းအမည်</label>
+            <input type="text" id="inSchool" value="ပါဠိသိပ္ပံကျောင်းတိုက်">
         </div>
-        <div id="statusMsg" class="status"></div>
+        <div class="field">
+            <label>ကျောင်းခွဲ / အမျိုးအစား</label>
+            <input type="text" id="inSubSchool" value="အမှတ် ၁ ၊ ဘုန်းတော်ကြီးသင်ပညာရေးကျောင်း">
+        </div>
+        <div class="field">
+            <label>အတန်း / Grade</label>
+            <input type="text" id="inGrade" value="Grade - 5">
+        </div>
+        <div class="field">
+            <label>အမည်</label>
+            <input type="text" id="inName" value="မောင်မင်းကိုကို">
+        </div>
+        <div class="field">
+            <label>ကျောင်းဝင်အမှတ်</label>
+            <input type="text" id="inRoll" value="၀၀၄၄">
+        </div>
+        <div class="field">
+            <label>မွေးသက္ကရာဇ်</label>
+            <input type="text" id="inDob" value="၂၀.၄.၂၀၁၃">
+        </div>
+        <div class="field">
+            <label>အဘအမည်</label>
+            <input type="text" id="inFather" value="ဦးပြုံး">
+        </div>
+        <div class="field">
+            <label>နေရပ်လိပ်စာ</label>
+            <input type="text" id="inAddress" value="ညောင်လေးပင်">
+        </div>
+        <div class="field">
+            <label>ကျောင်းလိပ်စာ (Footer)</label>
+            <input type="text" id="inSchoolAddr" value="မြို့မ ၁ ရပ်ကွက်၊ ဘုရားကြီးလမ်း၊ ညောင်လေးပင်မြို့၊ ပဲခူးတိုင်းဒေသကြီး။">
+        </div>
+        <div class="field">
+            <label>ကျောင်းအုပ်စာသား</label>
+            <input type="text" id="inSign" value="ကျောင်းအုပ်လက်မှတ်">
+        </div>
+        <div class="field">
+            <label>ကျောင်းသားဓာတ်ပုံ Upload</label>
+            <input type="file" id="inPhoto" accept="image/*">
+        </div>
+        <div class="field">
+            <label>ကျောင်း Logo Upload</label>
+            <input type="file" id="inLogo" accept="image/*">
+        </div>
+
+        <div class="btn-row">
+            <button class="btn-green" onclick="downloadCardPNG()">PNG ဒေါင်းလုဒ်</button>
+            <button class="btn-gold" onclick="window.print()">Print / PDF</button>
+            <button class="btn-slate" onclick="resetDefaults()">မူလအချက်အလက် ပြန်ထည့်မည်</button>
+        </div>
     </div>
 
-    <!-- Display Style A: Aligned Table -->
-    <div class="panel">
-        <h2>၁။ ဇယားပုံစံ (ညီညီညာညာ)</h2>
-        <table class="scan-table" id="scanTable">
-            <tbody></tbody>
-        </table>
-    </div>
+    <!-- Right: Live Card Preview -->
+    <div class="preview-panel">
+        <div class="preview-top">
+            <strong>Live Card Preview (960 × 540)</strong>
+            <span>စာရိုက်လိုက်တာနဲ့ ကတ်ပေါ်မှာ ချက်ချင်းပြောင်းပါတယ်</span>
+        </div>
 
-    <!-- Display Style B: Monospace / Receipt Text (Copy / Print အတွက်) -->
-    <div class="panel">
-        <h2>၂။ Plain Text / Copy ပုံစံ</h2>
-        <pre class="receipt-box" id="receiptBox"></pre>
-    </div>
+        <div class="id-card" id="studentCard">
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
 
+            <div class="card-header">
+                <div class="logo-frame">
+                    <img id="outLogo" src="bakalogo.jpg" alt="School Logo" onerror="this.style.display='none'">
+                </div>
+                <div class="school-titles">
+                    <div class="main-name" id="outSchool">ပါဠိသိပ္ပံကျောင်းတိုက်</div>
+                    <div class="sub-name" id="outSubSchool">အမှတ် ၁ ၊ ဘုန်းတော်ကြီးသင်ပညာရေးကျောင်း</div>
+                </div>
+            </div>
+
+            <div class="card-subtitle-row">
+                <div class="grade-text" id="outGrade">Grade - 5</div>
+                <div class="card-en-title">Student Identity Card</div>
+            </div>
+
+            <div class="card-body">
+                <div class="photo-frame">
+                    <img id="outPhoto" alt="Student Photo" style="display:none;">
+                    <span id="photoPlaceholder" style="color:#475569;font-weight:700;">ဓာတ်ပုံ ထည့်ပါ</span>
+                </div>
+
+                <div class="info-rows">
+                    <div class="info-row">
+                        <span class="info-label">အမည်</span>
+                        <span class="info-colon">:</span>
+                        <span class="info-value" id="outName">မောင်မင်းကိုကို</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">ကျောင်းဝင်အမှတ်</span>
+                        <span class="info-colon">:</span>
+                        <span class="info-value" id="outRoll">၀၀၄၄</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">မွေးသက္ကရာဇ်</span>
+                        <span class="info-colon">:</span>
+                        <span class="info-value" id="outDob">၂၀.၄.၂၀၁၃</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">အဘအမည်</span>
+                        <span class="info-colon">:</span>
+                        <span class="info-value" id="outFather">ဦးပြုံး</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">နေရပ်လိပ်စာ</span>
+                        <span class="info-colon">:</span>
+                        <span class="info-value" id="outAddress">ညောင်လေးပင်</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <div id="outSchoolAddr">မြို့မ ၁ ရပ်ကွက်၊ ဘုရားကြီးလမ်း၊ ညောင်လေးပင်မြို့၊ ပဲခူးတိုင်းဒေသကြီး။</div>
+                <div class="principal-sign" id="outSign">ကျောင်းအုပ်လက်မှတ်</div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
-    const defaultData = {
-        "ကတ်အမှတ်": "MM-2026-0048",
-        "ဘွဲ့ / အမည်": "အရှင်သုမင်္ဂလ",
-        "မြို့နယ်": "ဒဂုံမြို့သစ် (မြောက်ပိုင်း)",
-        "စခန်း": "Checkpoint #03",
-        "အချိန်": "2026-12-26 16:09",
-        "အခြေအနေ": "CHECKED-IN"
-    };
+    const bindings = [
+        ['inSchool', 'outSchool'],
+        ['inSubSchool', 'outSubSchool'],
+        ['inGrade', 'outGrade'],
+        ['inName', 'outName'],
+        ['inRoll', 'outRoll'],
+        ['inDob', 'outDob'],
+        ['inFather', 'outFather'],
+        ['inAddress', 'outAddress'],
+        ['inSchoolAddr', 'outSchoolAddr'],
+        ['inSign', 'outSign']
+    ];
 
-    function parseScanText(raw) {
-        const text = raw.trim();
-        if (!text) return defaultData;
+    bindings.forEach(([inputId, outputId]) => {
+        const input = document.getElementById(inputId);
+        const output = document.getElementById(outputId);
+        input.addEventListener('input', () => {
+            output.textContent = input.value;
+        });
+    });
 
-        // JSON ဖြစ်ရင်
-        if (text.startsWith("{")) {
-            try {
-                const obj = JSON.parse(text);
-                return obj;
-            } catch (_) {}
+    function bindImageUpload(inputId, imgId, placeholderId = null) {
+        const input = document.getElementById(inputId);
+        const img = document.getElementById(imgId);
+        input.addEventListener('change', () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                img.src = e.target.result;
+                img.style.display = 'block';
+                if (placeholderId) {
+                    const ph = document.getElementById(placeholderId);
+                    if (ph) ph.style.display = 'none';
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    bindImageUpload('inPhoto', 'outPhoto', 'photoPlaceholder');
+    bindImageUpload('inLogo', 'outLogo');
+
+    function resetDefaults() {
+        document.getElementById('inSchool').value = 'ပါဠိသိပ္ပံကျောင်းတိုက်';
+        document.getElementById('inSubSchool').value = 'အမှတ် ၁ ၊ ဘုန်းတော်ကြီးသင်ပညာရေးကျောင်း';
+        document.getElementById('inGrade').value = 'Grade - 5';
+        document.getElementById('inName').value = 'မောင်မင်းကိုကို';
+        document.getElementById('inRoll').value = '၀၀၄၄';
+        document.getElementById('inDob').value = '၂၀.၄.၂၀၁၃';
+        document.getElementById('inFather').value = 'ဦးပြုံး';
+        document.getElementById('inAddress').value = 'ညောင်လေးပင်';
+        document.getElementById('inSchoolAddr').value = 'မြို့မ ၁ ရပ်ကွက်၊ ဘုရားကြီးလမ်း၊ ညောင်လေးပင်မြို့၊ ပဲခူးတိုင်းဒေသကြီး။';
+        document.getElementById('inSign').value = 'ကျောင်းအုပ်လက်မှတ်';
+        bindings.forEach(([inputId]) => document.getElementById(inputId).dispatchEvent(new Event('input')));
+    }
+
+    async function downloadCardPNG() {
+        const card = document.getElementById('studentCard');
+        const rect = card.getBoundingClientRect();
+        const clone = card.cloneNode(true);
+
+        // Inline uploaded images already have data URLs; ensure logo uses current src
+        const origLogo = document.getElementById('outLogo');
+        const cloneLogo = clone.querySelector('#outLogo');
+        if (cloneLogo && origLogo.src) {
+            cloneLogo.src = origLogo.src;
         }
 
-        // KEY:VALUE|KEY:VALUE သို့မဟုတ် လိုင်းခွဲပုံစံဖြစ်ရင်
-        const parts = text.split(/[|\n]+/);
-        const result = {};
-        let hasPair = false;
+        const styles = Array.from(document.querySelectorAll('style'))
+            .map(s => s.textContent)
+            .join('\n');
 
-        parts.forEach((part, idx) => {
-            const match = part.match(/^\s*([^:=]+)\s*[:=]\s*(.+?)\s*$/);
-            if (match) {
-                hasPair = true;
-                result[match[1]] = match[2];
-            } else if (part.trim()) {
-                result[`Item ${idx + 1}`] = part.trim();
+        const xhtml = `
+            <div xmlns="http://www.w3.org/1999/xhtml" style="width:${rect.width}px;height:${rect.height}px;">
+                <style>${styles}</style>
+                ${clone.outerHTML}
+            </div>
+        `;
+
+        const svg = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="${rect.width}" height="${rect.height}">
+                <foreignObject width="100%" height="100%">${xhtml}</foreignObject>
+            </svg>
+        `;
+
+        const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            URL.revokeObjectURL(url);
+
+            try {
+                const a = document.createElement('a');
+                const studentName = (document.getElementById('inName').value || 'student-card').trim();
+                a.download = `${studentName}-id-card.png`;
+                a.href = canvas.toDataURL('image/png');
+                a.click();
+            } catch (err) {
+                alert('Logo ကို Local File အနေနဲ့ တိုက်ရိုက်ခေါ်ထားလို့ PNG Export ပိတ်သွားနိုင်ပါတယ်။ "Print / PDF" ကို သုံးပါ သို့မဟုတ် Logo Upload ထဲကနေ ပြန်ထည့်ပါ။');
             }
-        });
+        };
 
-        return hasPair ? result : { "စကန်ဖတ်ရလဒ်": text };
+        img.onerror = () => {
+            URL.revokeObjectURL(url);
+            alert('PNG Export အတွက် "Print / PDF" ခလုတ်ကို သုံးပြီး Save as PDF / Print လုပ်နိုင်ပါတယ်။');
+        };
+
+        img.src = url;
     }
-
-    function renderAligned(data) {
-        const tbody = document.querySelector("#scanTable tbody");
-        const receipt = document.getElementById("receiptBox");
-
-        const entries = Object.entries(data);
-        tbody.innerHTML = entries.map(([k, v]) => `
-            <tr>
-                <th>${escapeHtml(String(k))}</th>
-                <td>${escapeHtml(String(v))}</td>
-            </tr>
-        `).join("");
-
-        // Plain text alignment (Unicode lengths approximate with padEnd)
-        const maxLen = Math.max(...entries.map(([k]) => [...String(k)].length), 6);
-        const lines = entries.map(([k, v]) => {
-            const keyStr = String(k);
-            const pad = " ".repeat(Math.max(1, maxLen - [...keyStr].length + 1));
-            return `${keyStr}${pad}: ${String(v)}`;
-        });
-
-        const divider = "─".repeat(Math.min(54, Math.max(...lines.map(l => [...l].length), 24)));
-        receipt.textContent = `${divider}\n${lines.join("\n")}\n${divider}`;
-    }
-
-    function applyScan() {
-        const raw = document.getElementById("scanInput").value;
-        const parsed = parseScanText(raw);
-        renderAligned(parsed);
-        document.getElementById("statusMsg").textContent = "ညီညီညာညာ ပြသပြီးပါပြီ။";
-    }
-
-    function copyReceipt() {
-        const text = document.getElementById("receiptBox").textContent;
-        navigator.clipboard?.writeText(text).then(() => {
-            document.getElementById("statusMsg").textContent = "Clipboard ထဲ ကူးယူပြီးပါပြီ။";
-        });
-    }
-
-    function escapeHtml(str) {
-        return str
-            .replace(/&/g, "&")
-            .replace(/</g, "<")
-            .replace(/>/g, ">")
-            .replace(/"/g, """);
-    }
-
-    renderAligned(defaultData);
 </script>
+
 </body>
 </html>
