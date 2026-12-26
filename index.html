@@ -1,251 +1,237 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="my">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QR Code Generator (Fixed)</title>
-    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <title>စကန်ဖတ် မှတ်တမ်း (Aligned Scan Output)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg: #0f172a;
+            --card: #111827;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #f59e0b;
+            --ok: #22c55e;
+        }
+        * { box-sizing: border-box; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #white;
             margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-        .qr-container {
-            background: lightgray;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
             padding: 24px;
-            width: 100%;
-            max-width: 500px;
-            margin: 20px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Noto Sans Myanmar", sans-serif;
         }
-        h1 {
-            color: #2d3748;
-            text-align: center;
-            margin-bottom: 20px;
+        .wrap {
+            max-width: 720px;
+            margin: 0 auto;
         }
-        textarea {
-            width: 95%;
-            padding: 12px;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            resize: vertical;
-            min-height: 100px;
-            font-size: 16px;
-            margin-bottom: 16px;
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+        h2 {
+            margin: 0 0 12px;
+            font-size: 18px;
+            color: var(--accent);
         }
         .controls {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-bottom: 16px;
-        }
-        .control-group {
             display: flex;
-            flex-direction: column;
+            gap: 10px;
+            flex-wrap: wrap;
         }
-        label {
-            margin-bottom: 8px;
-            font-weight: 500;
-            color: #4a5568;
-        }
-        input[type="color"] {
-            width: 100%;
-            height: 40px;
-            cursor: pointer;
-            border: 1px solid #e2e8f0;
+        input {
+            flex: 1;
+            min-width: 220px;
+            padding: 10px 12px;
             border-radius: 8px;
-        }
-        select {
-            padding: 10px;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            font-size: 16px;
+            border: 1px solid var(--border);
+            background: #0b1220;
+            color: var(--text);
+            font-size: 14px;
         }
         button {
-            background-color: #4299e1;
-            color: white;
-            border: none;
-            padding: 12px 20px;
+            padding: 10px 16px;
+            border: 0;
             border-radius: 8px;
-            font-size: 16px;
+            background: var(--accent);
+            color: #111827;
+            font-weight: 700;
             cursor: pointer;
-            font-weight: 600;
-            transition: background-color 0.2s;
+        }
+        button.secondary {
+            background: #1e293b;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        /* ၁။ Grid / Table ပုံစံ (အညီညာဆုံးနှင့် ဖတ်ရအလွယ်ဆုံး) */
+        .scan-table {
             width: 100%;
-            margin-bottom: 16px;
+            border-collapse: collapse;
+            font-variant-numeric: tabular-nums;
         }
-        button:hover {
-            background-color: #3182ce;
+        .scan-table th,
+        .scan-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #1e293b;
+            vertical-align: top;
         }
-        #qrcode {
-            display: flex;
-            justify-content: center;
-            margin: 20px 0;
-            min-height: 200px;
+        .scan-table th {
+            width: 170px;
+            text-align: left;
+            color: var(--muted);
+            font-weight: 600;
+            white-space: nowrap;
         }
-        #qrcode img {
-            max-width: 100%;
-            height: auto;
-            border: 10px solid white;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        .scan-table td {
+            color: var(--text);
+            font-weight: 600;
         }
-        .error {
-            color: #e53e3e;
-            text-align: center;
-            margin: 10px 0;
-            font-weight: 500;
+
+        /* ၂။ Plain Text / Receipt / Copy လုပ်ရန် အညီအညာ Box */
+        .receipt-box {
+            margin: 0;
+            padding: 16px;
+            border-radius: 10px;
+            background: #050811;
+            border: 1px dashed var(--border);
+            color: #e2e8f0;
+            font-family: "JetBrains Mono", "Noto Sans Myanmar", monospace;
+            font-size: 13.5px;
+            line-height: 1.75;
+            white-space: pre;
+            overflow-x: auto;
+            font-variant-numeric: tabular-nums;
         }
-        @media (max-width: 600px) {
-            .controls {
-                grid-template-columns: 1fr;
-            }
+        .status {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--ok);
+            min-height: 20px;
         }
     </style>
 </head>
 <body>
-    <div class="qr-container">
-        <h1>QR Code Generator</h1>
-        
-        <textarea id="qrText" placeholder="Enter text or URL..."></textarea>
+<div class="wrap">
+
+    <div class="panel">
+        <h2>စကန်ဖတ် စမ်းသပ်ထည့်သွင်းရန်</h2>
         <div class="controls">
-            <div class="control-group">
-                <label for="qrColor">QR Color</label>
-                <input type="color" id="qrColor" value="#000000">
-            </div>
-            <div class="control-group">
-                <label for="qrBgColor">Background</label>
-                <input type="color" id="qrBgColor" value="#ffffff">
-            </div>
-            <div class="control-group">
-                <label for="qrSize">Size</label>
-                <select id="qrSize">
-                    <option value="100">Small</option>
-                    <option value="200" selected>Medium</option>
-                    <option value="300">Large</option>
-                </select>
-            </div>
+            <input id="scanInput" type="text" placeholder="QR/Text ထည့်ပါ (ဥပမာ- ID:MM-001|NAME:ဦးသုမင်္ဂလ|TOWN:ရန်ကုန်|STATUS:OK)">
+            <button onclick="applyScan()">ညှိပြီးပြပါ</button>
+            <button class="secondary" onclick="copyReceipt()">စာသား ကူးယူမည်</button>
         </div>
-        
-        <button id="generateBtn">Generate QR Code</button>
-        
-        <div id="qrcode"></div>
-        
-        <div id="errorMsg" class="error" style="display: none;"></div>
-        
-        <button id="downloadBtn" style="display: none;">Download QR Code</button>
+        <div id="statusMsg" class="status"></div>
     </div>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const elements = {
-                qrText: document.getElementById('qrText'),
-                qrColor: document.getElementById('qrColor'),
-                qrBgColor: document.getElementById('qrBgColor'),
-                qrSize: document.getElementById('qrSize'),
-                generateBtn: document.getElementById('generateBtn'),
-                downloadBtn: document.getElementById('downloadBtn'),
-                qrcodeDiv: document.getElementById('qrcode'),
-                errorMsg: document.getElementById('errorMsg')
-            };
-            
-            let currentQRCode = null;
-            
-            // Add event listeners
-            elements.generateBtn.addEventListener('click', generateQRCode);
-            elements.downloadBtn.addEventListener('click', downloadQRCode);
-            
-            // Generate QR Code function
-            function generateQRCode() {
-                const text = elements.qrText.value.trim();
-                
-                // Validation
-                if (!text) {
-                    showError('Please enter some text or URL');
-                    return;
-                }
-                
-                // Clear previous QR code and error
-                elements.qrcodeDiv.innerHTML = '';
-                hideError();
-                
-                const options = {
-                    color: {
-                        dark: elements.qrColor.value,
-                        light: elements.qrBgColor.value
-                    },
-                    width: parseInt(elements.qrSize.value),
-                    height: parseInt(elements.qrSize.value),
-                    errorCorrectionLevel: 'H' // High error correction
-                };
-                
-                // Generate QR code with fallback methods
-                try {
-                    // Try using the <canvas> method first
-                    QRCode.toCanvas(text, options, function(error, canvas) {
-                        if (error) {
-                            console.log('Canvas method failed, trying image method:', error);
-                            generateQRWithImageMethod(text, options);
-                            return;
-                        }
-                        
-                        elements.qrcodeDiv.appendChild(canvas);
-                        currentQRCode = canvas.toDataURL('image/png');
-                        elements.downloadBtn.style.display = 'block';
-                    });
-                } catch (error) {
-                    console.log('QR generation error:', error);
-                    showError('Error generating QR code. Please try again.');
-                }
-            }
-            
-            // Fallback method using <img> tag
-            function generateQRWithImageMethod(text, options) {
-                QRCode.toDataURL(text, options, function(error, url) {
-                    if (error) {
-                        console.log('Image method also failed:', error);
-                        showError('Failed to generate QR code. Please check your input.');
-                        return;
-                    }
-                    
-                    const img = document.createElement('img');
-                    img.src = url;
-                    img.alt = 'Generated QR Code';
-                    elements.qrcodeDiv.appendChild(img);
-                    currentQRCode = url;
-                    elements.downloadBtn.style.display = 'block';
-                });
-            }
-            
-            // Download function
-            function downloadQRCode() {
-                if (!currentQRCode) return;
-                
-                const a = document.createElement('a');
-                a.href = currentQRCode;
-                a.download = `qr-code-${Date.now()}.png`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            }
-            
-            // Error handling functions
-            function showError(message) {
-                elements.errorMsg.textContent = message;
-                elements.errorMsg.style.display = 'block';
-                elements.downloadBtn.style.display = 'none';
-                currentQRCode = null;
-            }
-            
-            function hideError() {
-                elements.errorMsg.style.display = 'none';
+
+    <!-- Display Style A: Aligned Table -->
+    <div class="panel">
+        <h2>၁။ ဇယားပုံစံ (ညီညီညာညာ)</h2>
+        <table class="scan-table" id="scanTable">
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Display Style B: Monospace / Receipt Text (Copy / Print အတွက်) -->
+    <div class="panel">
+        <h2>၂။ Plain Text / Copy ပုံစံ</h2>
+        <pre class="receipt-box" id="receiptBox"></pre>
+    </div>
+
+</div>
+
+<script>
+    const defaultData = {
+        "ကတ်အမှတ်": "MM-2026-0048",
+        "ဘွဲ့ / အမည်": "အရှင်သုမင်္ဂလ",
+        "မြို့နယ်": "ဒဂုံမြို့သစ် (မြောက်ပိုင်း)",
+        "စခန်း": "Checkpoint #03",
+        "အချိန်": "2026-12-26 16:09",
+        "အခြေအနေ": "CHECKED-IN"
+    };
+
+    function parseScanText(raw) {
+        const text = raw.trim();
+        if (!text) return defaultData;
+
+        // JSON ဖြစ်ရင်
+        if (text.startsWith("{")) {
+            try {
+                const obj = JSON.parse(text);
+                return obj;
+            } catch (_) {}
+        }
+
+        // KEY:VALUE|KEY:VALUE သို့မဟုတ် လိုင်းခွဲပုံစံဖြစ်ရင်
+        const parts = text.split(/[|\n]+/);
+        const result = {};
+        let hasPair = false;
+
+        parts.forEach((part, idx) => {
+            const match = part.match(/^\s*([^:=]+)\s*[:=]\s*(.+?)\s*$/);
+            if (match) {
+                hasPair = true;
+                result[match[1]] = match[2];
+            } else if (part.trim()) {
+                result[`Item ${idx + 1}`] = part.trim();
             }
         });
-    </script>
+
+        return hasPair ? result : { "စကန်ဖတ်ရလဒ်": text };
+    }
+
+    function renderAligned(data) {
+        const tbody = document.querySelector("#scanTable tbody");
+        const receipt = document.getElementById("receiptBox");
+
+        const entries = Object.entries(data);
+        tbody.innerHTML = entries.map(([k, v]) => `
+            <tr>
+                <th>${escapeHtml(String(k))}</th>
+                <td>${escapeHtml(String(v))}</td>
+            </tr>
+        `).join("");
+
+        // Plain text alignment (Unicode lengths approximate with padEnd)
+        const maxLen = Math.max(...entries.map(([k]) => [...String(k)].length), 6);
+        const lines = entries.map(([k, v]) => {
+            const keyStr = String(k);
+            const pad = " ".repeat(Math.max(1, maxLen - [...keyStr].length + 1));
+            return `${keyStr}${pad}: ${String(v)}`;
+        });
+
+        const divider = "─".repeat(Math.min(54, Math.max(...lines.map(l => [...l].length), 24)));
+        receipt.textContent = `${divider}\n${lines.join("\n")}\n${divider}`;
+    }
+
+    function applyScan() {
+        const raw = document.getElementById("scanInput").value;
+        const parsed = parseScanText(raw);
+        renderAligned(parsed);
+        document.getElementById("statusMsg").textContent = "ညီညီညာညာ ပြသပြီးပါပြီ။";
+    }
+
+    function copyReceipt() {
+        const text = document.getElementById("receiptBox").textContent;
+        navigator.clipboard?.writeText(text).then(() => {
+            document.getElementById("statusMsg").textContent = "Clipboard ထဲ ကူးယူပြီးပါပြီ။";
+        });
+    }
+
+    function escapeHtml(str) {
+        return str
+            .replace(/&/g, "&")
+            .replace(/</g, "<")
+            .replace(/>/g, ">")
+            .replace(/"/g, """);
+    }
+
+    renderAligned(defaultData);
+</script>
 </body>
 </html>
