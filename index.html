@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>လည်ဆွဲ ကျောင်းသားကတ် (4in × 2.5in)</title>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
     <style>
         :root {
             --green-dark: #14532d;
@@ -13,32 +15,39 @@
             --gold-light: #f3e5ab;
             --cream: #fbf7e8;
             --ink: #111827;
+            --card-scale: 1;
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
 
         body {
             margin: 0;
-            padding: 20px;
+            padding: 16px;
             background: #0f172a;
             color: #f8fafc;
             font-family: "Noto Sans Myanmar", sans-serif;
         }
 
         .app-layout {
-            max-width: 1220px;
+            max-width: 1240px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: 350px 1fr;
-            gap: 22px;
+            grid-template-columns: 360px minmax(0, 1fr);
+            gap: 20px;
             align-items: start;
         }
 
-        .form-panel {
+        .form-panel,
+        .preview-panel {
             background: #1e293b;
             border: 1px solid #334155;
             border-radius: 14px;
             padding: 16px;
+            min-width: 0;
         }
 
         .form-panel h2 {
@@ -61,26 +70,26 @@
 
         .field input[type="text"] {
             width: 100%;
-            padding: 7px 10px;
-            border-radius: 7px;
+            padding: 8px 10px;
+            border-radius: 8px;
             border: 1px solid #475569;
             background: #0f172a;
             color: #f8fafc;
             font-family: inherit;
-            font-size: 13px;
+            font-size: 13.5px;
         }
 
         .field input[type="file"] {
             width: 100%;
-            font-size: 11.5px;
+            font-size: 12px;
             color: #e2e8f0;
             background: #0f172a;
-            padding: 5px;
-            border-radius: 7px;
+            padding: 6px;
+            border-radius: 8px;
             border: 1px dashed #64748b;
         }
 
-        .btn-row {
+        .btn-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 8px;
@@ -88,48 +97,67 @@
         }
 
         button {
-            padding: 9px 12px;
+            padding: 10px 12px;
             border: 0;
-            border-radius: 8px;
+            border-radius: 9px;
             font-family: inherit;
             font-weight: 700;
             font-size: 13px;
             cursor: pointer;
+            touch-action: manipulation;
         }
 
-        .btn-gold { background: #eab308; color: #0f172a; }
-        .btn-green { background: #16a34a; color: #ffffff; }
-        .btn-slate { background: #334155; color: #f8fafc; grid-column: span 2; }
+        button:disabled { opacity: 0.6; cursor: wait; }
 
-        .preview-panel {
-            background: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 14px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+        .btn-green { background: #16a34a; color: #ffffff; }
+        .btn-blue { background: #2563eb; color: #ffffff; }
+        .btn-gold { background: #eab308; color: #0f172a; }
+        .btn-slate { background: #334155; color: #f8fafc; }
+
+        .status-msg {
+            margin-top: 10px;
+            font-size: 12.5px;
+            color: #86efac;
+            min-height: 18px;
         }
 
         .preview-top {
-            width: 100%;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
+            margin-bottom: 14px;
         }
 
         .preview-top span { color: #94a3b8; font-size: 12.5px; }
 
-        /* ================= LANYARD CARD: 4in (width) × 2.5in (height) ================= */
+        /* Responsive Stage for Phone / Tablet / Desktop */
+        .card-stage {
+            width: 100%;
+            min-height: 240px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 8px 0;
+        }
+
+        .card-scaler {
+            width: calc(4in * var(--card-scale));
+            height: calc(2.5in * var(--card-scale));
+            position: relative;
+        }
+
+        /* ================= LANYARD CARD: 4in × 2.5in ================= */
         .id-card {
             width: 4in;
             height: 2.5in;
+            transform: scale(var(--card-scale));
+            transform-origin: top left;
             position: relative;
             background:
-                radial-gradient(circle at center, rgba(200,162,56,0.14) 0%, rgba(200,162,56,0.03) 60%, transparent 75%),
+                radial-gradient(circle at center, rgba(200,162,56,0.16) 0%, rgba(200,162,56,0.04) 60%, transparent 75%),
                 linear-gradient(180deg, #fffdf5 0%, var(--cream) 100%);
             border: 2.5px solid var(--gold);
             outline: 1.5px solid var(--green-dark);
@@ -141,7 +169,6 @@
             flex-direction: column;
         }
 
-        /* Lanyard slot punch at top center */
         .lanyard-slot {
             position: absolute;
             top: 3px;
@@ -155,7 +182,6 @@
             z-index: 10;
         }
 
-        /* Header */
         .card-header {
             background: linear-gradient(90deg, var(--green-dark), var(--green-mid), var(--green-dark));
             border-bottom: 2px solid var(--gold);
@@ -193,6 +219,7 @@
             color: #ffffff;
             line-height: 1.15;
             padding-right: 0.25in;
+            min-width: 0;
         }
 
         .school-titles .main-name {
@@ -212,7 +239,6 @@
             text-overflow: ellipsis;
         }
 
-        /* Subtitle */
         .card-subtitle-row {
             display: flex;
             justify-content: center;
@@ -231,7 +257,6 @@
             white-space: nowrap;
         }
 
-        /* Body */
         .card-body {
             flex: 1;
             display: grid;
@@ -267,6 +292,7 @@
             font-weight: 700;
             color: #111827;
             line-height: 1.25;
+            min-width: 0;
         }
 
         .info-row {
@@ -282,7 +308,6 @@
             text-overflow: ellipsis;
         }
 
-        /* Footer */
         .card-footer {
             padding: 2px 10px 5px;
             border-top: 1px solid rgba(20,83,45,0.2);
@@ -310,8 +335,10 @@
             flex-shrink: 0;
         }
 
-        @media (max-width: 900px) {
-            .app-layout { grid-template-columns: 1fr; }
+        @media (max-width: 960px) {
+            body { padding: 10px; }
+            .app-layout { grid-template-columns: 1fr; gap: 14px; }
+            .preview-panel { order: -1; } /* ဖုန်း/Tablet မှာ Card Preview ကို အပေါ်မှာ အရင်မြင်ရအောင် */
         }
 
         @page {
@@ -320,11 +347,23 @@
         }
 
         @media print {
-            body { background: #fff; padding: 0; margin: 0; }
-            .form-panel, .preview-top { display: none; }
-            .preview-panel { border: 0; padding: 0; background: #fff; }
-            .id-card { box-shadow: none; border-radius: 0; }
-            .lanyard-slot { background: #fff; }
+            body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+            .form-panel, .preview-top, .status-msg { display: none !important; }
+            .preview-panel, .card-stage, .card-scaler {
+                border: 0 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: transparent !important;
+                width: 4in !important;
+                height: 2.5in !important;
+                overflow: visible !important;
+            }
+            .id-card {
+                transform: none !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+            .lanyard-slot { background: #ffffff !important; }
         }
     </style>
 </head>
@@ -383,75 +422,82 @@
             <input type="file" id="inLogo" accept="image/*">
         </div>
 
-        <div class="btn-row">
-            <button class="btn-gold" onclick="window.print()">Print / PDF (4×2.5")</button>
-            <button class="btn-green" onclick="resetDefaults()">မူလအချက်အလက်</button>
-            <button class="btn-slate" onclick="toggleSlot()">Lanyard Slot ပြ/ဖျောက်</button>
+        <div class="btn-grid">
+            <button class="btn-green" id="btnPng" onclick="exportCard('png')">PNG ဒေါင်းလုဒ်</button>
+            <button class="btn-blue" id="btnPdf" onclick="exportCard('pdf')">PDF ဒေါင်းလုဒ်</button>
+            <button class="btn-gold" onclick="window.print()">Color Print</button>
+            <button class="btn-slate" onclick="toggleSlot()">Slot ပြ/ဖျောက်</button>
+            <button class="btn-slate" style="grid-column: span 2;" onclick="resetDefaults()">မူလအချက်အလက် ပြန်ထည့်မည်</button>
         </div>
+        <div class="status-msg" id="statusMsg"></div>
     </div>
 
     <div class="preview-panel">
         <div class="preview-top">
             <strong>Live Preview — 4" × 2.5" Lanyard Card</strong>
-            <span>Print မှာ Scale: 100% / Actual Size ထားပါ</span>
+            <span id="scaleLabel">Fit: 100%</span>
         </div>
 
-        <div class="id-card" id="studentCard">
-            <div class="lanyard-slot" id="lanyardSlot"></div>
+        <div class="card-stage" id="cardStage">
+            <div class="card-scaler" id="cardScaler">
+                <div class="id-card" id="studentCard">
+                    <div class="lanyard-slot" id="lanyardSlot"></div>
 
-            <div class="card-header">
-                <div class="logo-frame">
-                    <img id="outLogo" src="bakalogo.jpg" alt="School Logo" onerror="this.style.display='none'">
+                    <div class="card-header">
+                        <div class="logo-frame">
+                            <img id="outLogo" src="bakalogo.jpg" alt="School Logo" crossorigin="anonymous" onerror="this.style.display='none'">
+                        </div>
+                        <div class="school-titles">
+                            <div class="main-name" id="outSchool">ပါဠိသိပ္ပံကျောင်းတိုက်</div>
+                            <div class="sub-name" id="outSubSchool">အမှတ် ၁ ၊ ဘုန်းတော်ကြီးသင်ပညာရေးကျောင်း</div>
+                        </div>
+                    </div>
+
+                    <div class="card-subtitle-row">
+                        <div class="grade-text" id="outGrade">Grade - 5</div>
+                        <div class="card-en-title">Student Identity Card</div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="photo-frame">
+                            <img id="outPhoto" alt="Student Photo" style="display:none;">
+                            <span id="photoPlaceholder" style="color:#475569;font-size:8.5px;font-weight:700;">ဓာတ်ပုံ</span>
+                        </div>
+
+                        <div class="info-rows">
+                            <div class="info-row">
+                                <span>အမည်</span>
+                                <span class="info-colon">:</span>
+                                <span class="info-value" id="outName">မောင်မင်းကိုကို</span>
+                            </div>
+                            <div class="info-row">
+                                <span>ကျောင်းဝင်အမှတ်</span>
+                                <span class="info-colon">:</span>
+                                <span class="info-value" id="outRoll">၀၀၄၄</span>
+                            </div>
+                            <div class="info-row">
+                                <span>မွေးသက္ကရာဇ်</span>
+                                <span class="info-colon">:</span>
+                                <span class="info-value" id="outDob">၂၀.၄.၂၀၁၃</span>
+                            </div>
+                            <div class="info-row">
+                                <span>အဘအမည်</span>
+                                <span class="info-colon">:</span>
+                                <span class="info-value" id="outFather">ဦးပြုံး</span>
+                            </div>
+                            <div class="info-row">
+                                <span>နေရပ်လိပ်စာ</span>
+                                <span class="info-colon">:</span>
+                                <span class="info-value" id="outAddress">ညောင်လေးပင်</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="school-addr" id="outSchoolAddr">မြို့မ ၁ ရပ်ကွက်၊ ဘုရားကြီးလမ်း၊ ညောင်လေးပင်မြို့၊ ပဲခူးတိုင်းဒေသကြီး။</div>
+                        <div class="principal-sign" id="outSign">ကျောင်းအုပ်လက်မှတ်</div>
+                    </div>
                 </div>
-                <div class="school-titles">
-                    <div class="main-name" id="outSchool">ပါဠိသိပ္ပံကျောင်းတိုက်</div>
-                    <div class="sub-name" id="outSubSchool">အမှတ် ၁ ၊ ဘုန်းတော်ကြီးသင်ပညာရေးကျောင်း</div>
-                </div>
-            </div>
-
-            <div class="card-subtitle-row">
-                <div class="grade-text" id="outGrade">Grade - 5</div>
-                <div class="card-en-title">Student Identity Card</div>
-            </div>
-
-            <div class="card-body">
-                <div class="photo-frame">
-                    <img id="outPhoto" alt="Student Photo" style="display:none;">
-                    <span id="photoPlaceholder" style="color:#475569;font-size:8.5px;font-weight:700;">ဓာတ်ပုံ</span>
-                </div>
-
-                <div class="info-rows">
-                    <div class="info-row">
-                        <span>အမည်</span>
-                        <span class="info-colon">:</span>
-                        <span class="info-value" id="outName">မောင်မင်းကိုကို</span>
-                    </div>
-                    <div class="info-row">
-                        <span>ကျောင်းဝင်အမှတ်</span>
-                        <span class="info-colon">:</span>
-                        <span class="info-value" id="outRoll">၀၀၄၄</span>
-                    </div>
-                    <div class="info-row">
-                        <span>မွေးသက္ကရာဇ်</span>
-                        <span class="info-colon">:</span>
-                        <span class="info-value" id="outDob">၂၀.၄.၂၀၁၃</span>
-                    </div>
-                    <div class="info-row">
-                        <span>အဘအမည်</span>
-                        <span class="info-colon">:</span>
-                        <span class="info-value" id="outFather">ဦးပြုံး</span>
-                    </div>
-                    <div class="info-row">
-                        <span>နေရပ်လိပ်စာ</span>
-                        <span class="info-colon">:</span>
-                        <span class="info-value" id="outAddress">ညောင်လေးပင်</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card-footer">
-                <div class="school-addr" id="outSchoolAddr">မြို့မ ၁ ရပ်ကွက်၊ ဘုရားကြီးလမ်း၊ ညောင်လေးပင်မြို့၊ ပဲခူးတိုင်းဒေသကြီး။</div>
-                <div class="principal-sign" id="outSign">ကျောင်းအုပ်လက်မှတ်</div>
             </div>
         </div>
     </div>
@@ -516,6 +562,93 @@
     function toggleSlot() {
         const slot = document.getElementById('lanyardSlot');
         slot.style.display = slot.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // Fit card cleanly across phone, tablet, and desktop
+    function updateCardScale() {
+        const stage = document.getElementById('cardStage');
+        const scaler = document.getElementById('cardScaler');
+        const card = document.getElementById('studentCard');
+        const baseWidth = 384; // 4in * 96px
+        const available = Math.max(220, stage.clientWidth - 12);
+        const scale = Math.min(1.35, available / baseWidth);
+
+        scaler.style.setProperty('--card-scale', scale);
+        card.style.setProperty('--card-scale', scale);
+        document.getElementById('scaleLabel').textContent = `Fit: ${Math.round(scale * 100)}%`;
+    }
+
+    const ro = new ResizeObserver(updateCardScale);
+    ro.observe(document.getElementById('cardStage'));
+    window.addEventListener('resize', updateCardScale);
+    updateCardScale();
+
+    function setStatus(msg, isError = false) {
+        const el = document.getElementById('statusMsg');
+        el.style.color = isError ? '#fca5a5' : '#86efac';
+        el.textContent = msg;
+    }
+
+    async function exportCard(type) {
+        const btnPng = document.getElementById('btnPng');
+        const btnPdf = document.getElementById('btnPdf');
+        const card = document.getElementById('studentCard');
+        const studentName = (document.getElementById('inName').value || 'student-card').trim();
+
+        if (typeof html2canvas === 'undefined') {
+            setStatus('html2canvas မပွင့်သေးပါ။ Internet ချိတ်ဆက်မှုစစ်ပြီး Color Print ကို သုံးပါ။', true);
+            return;
+        }
+
+        btnPng.disabled = true;
+        btnPdf.disabled = true;
+        setStatus(type === 'png' ? 'PNG ဖန်တီးနေပါတယ်...' : 'PDF ဖန်တီးနေပါတယ်...');
+
+        // Temporarily capture at unscaled 4in x 2.5in for sharp output
+        const prevTransform = card.style.transform;
+        card.style.transform = 'none';
+
+        try {
+            if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+            }
+
+            const canvas = await html2canvas(card, {
+                scale: 3,
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: '#fbf7e8'
+            });
+
+            if (type === 'png') {
+                const a = document.createElement('a');
+                a.download = `${studentName}-4x2.5-card.png`;
+                a.href = canvas.toDataURL('image/png');
+                a.click();
+                setStatus('PNG ဒေါင်းလုဒ်ပြီးပါပြီ။');
+            } else {
+                if (!window.jspdf || !window.jspdf.jsPDF) {
+                    setStatus('PDF Library မပွင့်သေးပါ။ Color Print မှ Save as PDF ရွေးပါ။', true);
+                    return;
+                }
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'landscape',
+                    unit: 'in',
+                    format: [2.5, 4]
+                });
+                const imgData = canvas.toDataURL('image/png');
+                pdf.addImage(imgData, 'PNG', 0, 0, 4, 2.5);
+                pdf.save(`${studentName}-4x2.5-card.pdf`);
+                setStatus('PDF ဒေါင်းလုဒ်ပြီးပါပြီ။');
+            }
+        } catch (err) {
+            setStatus('Export မအောင်မြင်ပါ။ "Color Print" မှ Save as PDF ကို သုံးပါ။', true);
+        } finally {
+            card.style.transform = prevTransform;
+            btnPng.disabled = false;
+            btnPdf.disabled = false;
+        }
     }
 </script>
 
