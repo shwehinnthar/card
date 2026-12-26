@@ -175,7 +175,6 @@
             flex-direction: column;
         }
 
-        /* Subtle Lanyard Punch Slot (top center, never touching text) */
         .lanyard-slot {
             position: absolute;
             top: 2.5px;
@@ -189,7 +188,6 @@
             z-index: 20;
         }
 
-        /* Header with generous vertical breathing room */
         .card-header {
             background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 52%, var(--green-dark) 100%);
             border-bottom: 2.5px solid var(--gold);
@@ -245,22 +243,26 @@
         }
 
         .school-titles .main-name {
-            font-size: 12.2px;
+            font-family: "Noto Sans Myanmar", sans-serif !important;
+            font-size: 12px;
             font-weight: 800;
-            line-height: 1.55;
-            letter-spacing: 0.4px;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+            line-height: 1.65;
+            letter-spacing: 0 !important;
+            font-variant-ligatures: none;
+            text-rendering: optimizeLegibility;
         }
 
         .school-titles .sub-name {
-            font-size: 8.2px;
+            font-family: "Noto Sans Myanmar", sans-serif !important;
+            font-size: 8px;
             font-weight: 700;
             color: var(--gold-bright);
-            line-height: 1.55;
-            letter-spacing: 0.25px;
+            line-height: 1.65;
+            letter-spacing: 0 !important;
+            font-variant-ligatures: none;
+            text-rendering: optimizeLegibility;
         }
 
-        /* Subtitle Banner */
         .card-subtitle-row {
             display: flex;
             justify-content: center;
@@ -282,7 +284,6 @@
             white-space: nowrap;
         }
 
-        /* Body */
         .card-body {
             flex: 1;
             display: grid;
@@ -341,7 +342,6 @@
             text-overflow: ellipsis;
         }
 
-        /* Footer with crisp readable Myanmar diacritics */
         .card-footer {
             background: rgba(15, 76, 42, 0.06);
             border-top: 1.5px solid var(--gold);
@@ -644,13 +644,24 @@
         try {
             if (document.fonts && document.fonts.ready) {
                 await document.fonts.ready;
+                await Promise.allSettled([
+                    document.fonts.load('800 16px "Noto Sans Myanmar"'),
+                    document.fonts.load('700 14px "Noto Sans Myanmar"')
+                ]);
             }
 
             const canvas = await html2canvas(card, {
                 scale: 3,
                 useCORS: true,
                 allowTaint: true,
-                backgroundColor: '#fcf8eb'
+                backgroundColor: '#fcf8eb',
+                onclone: (clonedDoc) => {
+                    clonedDoc.querySelectorAll('.main-name, .sub-name').forEach((el) => {
+                        el.style.fontFamily = '"Noto Sans Myanmar", sans-serif';
+                        el.style.letterSpacing = '0px';
+                        el.style.textShadow = 'none';
+                    });
+                }
             });
 
             if (type === 'png') {
@@ -658,7 +669,7 @@
                 a.download = `${studentName}-4x2.5-card.png`;
                 a.href = canvas.toDataURL('image/png');
                 a.click();
-                setStatus('PNG ဒေါင်းလုဒ်ပြီးပါပြီ။');
+                setStatus('PNG ဒေါင်းလုဒ်ပြီးပါပြီ။ (Header ဖောင့်ပျက်နေရင် Color Print ကို သုံးပါ)');
             } else {
                 if (!window.jspdf || !window.jspdf.jsPDF) {
                     setStatus('PDF Library မပွင့်သေးပါ။ Color Print မှ Save as PDF ရွေးပါ။', true);
@@ -673,7 +684,7 @@
                 const imgData = canvas.toDataURL('image/png');
                 pdf.addImage(imgData, 'PNG', 0, 0, 4, 2.5);
                 pdf.save(`${studentName}-4x2.5-card.pdf`);
-                setStatus('PDF ဒေါင်းလုဒ်ပြီးပါပြီ။');
+                setStatus('PDF ဒေါင်းလုဒ်ပြီးပါပြီ။ (Header ဖောင့်ပျက်နေရင် Color Print ကို သုံးပါ)');
             }
         } catch (err) {
             setStatus('Export မအောင်မြင်ပါ။ "Color Print" မှ Save as PDF ကို သုံးပါ။', true);
