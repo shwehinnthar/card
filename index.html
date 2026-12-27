@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>လည်ဆွဲ ကျောင်းသားကတ် (4in × 2.5in)</title>
+    <title>ကျောင်းသားကတ် (4in × 2.5in)</title>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -14,8 +14,10 @@
             --gold: #d4af37;
             --gold-bright: #fde68a;
             --cream: #fcf8eb;
+            --card-bg-top: #fffdf7;
             --ink: #111827;
             --card-scale: 1;
+            --header-stretch: 1.06;
         }
 
         * {
@@ -36,7 +38,7 @@
             max-width: 1240px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: 350px minmax(0, 1fr);
+            grid-template-columns: 360px minmax(0, 1fr);
             gap: 20px;
             align-items: start;
         }
@@ -58,6 +60,15 @@
             padding-bottom: 8px;
         }
 
+        .section-title {
+            margin: 12px 0 6px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #93c5fd;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
         .field { margin-bottom: 8px; }
 
         .field label {
@@ -68,7 +79,8 @@
             font-weight: 600;
         }
 
-        .field input[type="text"] {
+        .field input[type="text"],
+        .field select {
             width: 100%;
             padding: 7px 10px;
             border-radius: 8px;
@@ -77,6 +89,36 @@
             color: #f8fafc;
             font-family: inherit;
             font-size: 13px;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .color-box {
+            background: #0b1220;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 6px;
+            text-align: center;
+        }
+
+        .color-box label {
+            display: block;
+            font-size: 11px;
+            color: #cbd5e1;
+            margin-bottom: 4px;
+        }
+
+        .color-box input[type="color"] {
+            width: 100%;
+            height: 28px;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
         }
 
         .field input[type="file"] {
@@ -156,15 +198,15 @@
             transform-origin: top left;
             position: relative;
             background:
-                radial-gradient(circle at 62% 54%, rgba(212,175,55,0.14) 0%, rgba(212,175,55,0.03) 58%, transparent 78%),
+                radial-gradient(circle at 62% 54%, color-mix(in srgb, var(--gold) 18%, transparent) 0%, transparent 72%),
                 repeating-linear-gradient(
                     45deg,
-                    rgba(212,175,55,0.03) 0px,
-                    rgba(212,175,55,0.03) 6px,
+                    color-mix(in srgb, var(--gold) 5%, transparent) 0px,
+                    color-mix(in srgb, var(--gold) 5%, transparent) 6px,
                     transparent 6px,
                     transparent 12px
                 ),
-                linear-gradient(180deg, #fffdf7 0%, var(--cream) 100%);
+                linear-gradient(180deg, var(--card-bg-top) 0%, var(--cream) 100%);
             border: 2.5px solid var(--gold);
             outline: 1.5px solid var(--green-dark);
             border-radius: 6px;
@@ -173,6 +215,27 @@
             box-shadow: 0 16px 36px rgba(0,0,0,0.5);
             display: flex;
             flex-direction: column;
+        }
+
+        /* Design Presets */
+        .id-card.design-modern .card-header {
+            border-bottom-width: 0;
+            border-radius: 0 0 18px 18px;
+        }
+        .id-card.design-modern .photo-frame {
+            border-radius: 12px;
+        }
+        .id-card.design-minimal {
+            background: var(--cream);
+            outline: none;
+            border-width: 2px;
+        }
+        .id-card.design-minimal .card-header {
+            background: var(--green-dark) !important;
+            border-bottom: 3px solid var(--gold);
+        }
+        .id-card.design-royal .card-subtitle-row {
+            background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 28%, transparent), transparent);
         }
 
         .lanyard-slot {
@@ -195,7 +258,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            min-height: 0.72in;
+            min-height: 0.74in;
             position: relative;
         }
 
@@ -237,30 +300,41 @@
             color: #ffffff;
             display: flex;
             flex-direction: column;
-            gap: 3px;
-            padding-right: 0.16in;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding-right: 0.08in;
             min-width: 0;
+            overflow: hidden;
         }
 
         .school-titles .main-name {
             font-family: "Noto Sans Myanmar", sans-serif !important;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 800;
-            line-height: 1.65;
+            line-height: 1.6;
             letter-spacing: 0 !important;
             font-variant-ligatures: none;
             text-rendering: optimizeLegibility;
+            white-space: nowrap;
+            display: inline-block;
+            transform: scaleX(var(--header-stretch));
+            transform-origin: center;
         }
 
         .school-titles .sub-name {
             font-family: "Noto Sans Myanmar", sans-serif !important;
-            font-size: 8px;
+            font-size: 8.3px;
             font-weight: 700;
             color: var(--gold-bright);
-            line-height: 1.65;
+            line-height: 1.6;
             letter-spacing: 0 !important;
             font-variant-ligatures: none;
             text-rendering: optimizeLegibility;
+            white-space: nowrap;
+            display: inline-block;
+            transform: scaleX(var(--header-stretch));
+            transform-origin: center;
         }
 
         .card-subtitle-row {
@@ -270,9 +344,9 @@
             gap: 10px;
             padding: 3px 10px;
             margin: 4px 10px 0;
-            background: linear-gradient(90deg, transparent, rgba(212,175,55,0.18), transparent);
-            border-top: 1px solid rgba(20,76,42,0.22);
-            border-bottom: 1px solid rgba(20,76,42,0.22);
+            background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 20%, transparent), transparent);
+            border-top: 1px solid color-mix(in srgb, var(--green-dark) 25%, transparent);
+            border-bottom: 1px solid color-mix(in srgb, var(--green-dark) 25%, transparent);
         }
 
         .grade-text, .card-en-title {
@@ -343,7 +417,7 @@
         }
 
         .card-footer {
-            background: rgba(15, 76, 42, 0.06);
+            background: color-mix(in srgb, var(--green-dark) 7%, transparent);
             border-top: 1.5px solid var(--gold);
             padding: 4px 11px 5px;
             display: flex;
@@ -356,10 +430,7 @@
             color: #0f172a;
         }
 
-        .school-addr {
-            flex: 1;
-            min-width: 0;
-        }
+        .school-addr { flex: 1; min-width: 0; }
 
         .principal-sign {
             width: 1.05in;
@@ -376,28 +447,17 @@
             .preview-panel { order: -1; }
         }
 
-        @page {
-            size: 4in 2.5in;
-            margin: 0;
-        }
+        @page { size: 4in 2.5in; margin: 0; }
 
         @media print {
             body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
             .form-panel, .preview-top, .status-msg { display: none !important; }
             .preview-panel, .card-stage, .card-scaler {
-                border: 0 !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                background: transparent !important;
-                width: 4in !important;
-                height: 2.5in !important;
+                border: 0 !important; padding: 0 !important; margin: 0 !important;
+                background: transparent !important; width: 4in !important; height: 2.5in !important;
                 overflow: visible !important;
             }
-            .id-card {
-                transform: none !important;
-                box-shadow: none !important;
-                border-radius: 0 !important;
-            }
+            .id-card { transform: none !important; box-shadow: none !important; border-radius: 0 !important; }
             .lanyard-slot { background: #ffffff !important; }
         }
     </style>
@@ -408,6 +468,38 @@
     <div class="form-panel">
         <h2>လည်ဆွဲကတ် အချက်အလက် (4" × 2.5")</h2>
 
+        <div class="section-title">ဒီဇိုင်းနှင့် အရောင် စိတ်ကြိုက်ပြင်ရန်</div>
+        <div class="field">
+            <label>ဒီဇိုင်းပုံစံ (Card Design)</label>
+            <select id="inDesign" onchange="applyDesignPreset()">
+                <option value="classic">Classic Gold (မူလ)</option>
+                <option value="modern">Modern Rounded</option>
+                <option value="minimal">Clean Minimal</option>
+                <option value="royal">Royal Navy</option>
+            </select>
+        </div>
+
+        <div class="color-grid">
+            <div class="color-box">
+                <label>Card BG</label>
+                <input type="color" id="inBgColor" value="#fcf8eb">
+            </div>
+            <div class="color-box">
+                <label>Header</label>
+                <input type="color" id="inHeaderColor" value="#0f4c2a">
+            </div>
+            <div class="color-box">
+                <label>Border/Gold</label>
+                <input type="color" id="inAccentColor" value="#d4af37">
+            </div>
+        </div>
+
+        <div class="field">
+            <label>Header စာ ၂ ကြောင်း ဆန့်နှုန်း: <span id="stretchVal">1.15x</span></label>
+            <input type="range" id="inStretch" min="0.95" max="1.35" step="0.01" value="1.15" style="width:100%;">
+        </div>
+
+        <div class="section-title">ကျောင်းနှင့် ကျောင်းသား အချက်အလက်</div>
         <div class="field">
             <label>ကျောင်းအမည်</label>
             <input type="text" id="inSchool" value="ပါဠိသိပ္ပံကျောင်းတိုက်">
@@ -438,7 +530,7 @@
         </div>
         <div class="field">
             <label>နေရပ်လိပ်စာ</label>
-            <input type="text" id="inAddress" value="ညောင်လေးပင်">
+            <input type="text" id="inAddress" value="ညောင်လေးပင်မြို့">
         </div>
         <div class="field">
             <label>ကျောင်းလိပ်စာ (Footer)</label>
@@ -475,7 +567,7 @@
 
         <div class="card-stage" id="cardStage">
             <div class="card-scaler" id="cardScaler">
-                <div class="id-card" id="studentCard">
+                <div class="id-card design-classic" id="studentCard">
                     <div class="lanyard-slot" id="lanyardSlot"></div>
 
                     <div class="card-header">
@@ -523,7 +615,7 @@
                             <div class="info-row">
                                 <span class="info-label">နေရပ်လိပ်စာ</span>
                                 <span class="info-colon">:</span>
-                                <span class="info-value" id="outAddress">ညောင်လေးပင်</span>
+                                <span class="info-value" id="outAddress">ညောင်လေးပင်မြို့</span>
                             </div>
                         </div>
                     </div>
@@ -558,6 +650,57 @@
         input.addEventListener('input', () => { output.textContent = input.value; });
     });
 
+    const cardEl = document.getElementById('studentCard');
+    const bgColorInput = document.getElementById('inBgColor');
+    const headerColorInput = document.getElementById('inHeaderColor');
+    const accentColorInput = document.getElementById('inAccentColor');
+    const stretchInput = document.getElementById('inStretch');
+
+    function applyColors() {
+        const bg = bgColorInput.value;
+        const hdr = headerColorInput.value;
+        const acc = accentColorInput.value;
+        cardEl.style.setProperty('--cream', bg);
+        cardEl.style.setProperty('--card-bg-top', '#ffffff');
+        cardEl.style.setProperty('--green-dark', hdr);
+        cardEl.style.setProperty('--green-mid', hdr);
+        cardEl.style.setProperty('--gold', acc);
+    }
+
+    function applyDesignPreset() {
+        const preset = document.getElementById('inDesign').value;
+        cardEl.classList.remove('design-classic', 'design-modern', 'design-minimal', 'design-royal');
+        cardEl.classList.add(`design-${preset}`);
+
+        if (preset === 'royal') {
+            headerColorInput.value = '#1e3a8a';
+            accentColorInput.value = '#eab308';
+            bgColorInput.value = '#f8fafc';
+        } else if (preset === 'minimal') {
+            headerColorInput.value = '#1f2937';
+            accentColorInput.value = '#9ca3af';
+            bgColorInput.value = '#ffffff';
+        } else if (preset === 'classic') {
+            headerColorInput.value = '#0f4c2a';
+            accentColorInput.value = '#d4af37';
+            bgColorInput.value = '#fcf8eb';
+        }
+        applyColors();
+    }
+
+    [bgColorInput, headerColorInput, accentColorInput].forEach(el => {
+        el.addEventListener('input', applyColors);
+    });
+
+    stretchInput.addEventListener('input', () => {
+        const val = parseFloat(stretchInput.value);
+        cardEl.style.setProperty('--header-stretch', val);
+        document.getElementById('stretchVal').textContent = `${val.toFixed(2)}x`;
+    });
+
+    applyColors();
+    stretchInput.dispatchEvent(new Event('input'));
+
     function bindImageUpload(inputId, imgId, placeholderId = null) {
         const input = document.getElementById(inputId);
         const img = document.getElementById(imgId);
@@ -588,9 +731,13 @@
         document.getElementById('inRoll').value = '၀၀၄၄';
         document.getElementById('inDob').value = '၂၀.၄.၂၀၁၃';
         document.getElementById('inFather').value = 'ဦးပြုံး';
-        document.getElementById('inAddress').value = 'ညောင်လေးပင်';
+        document.getElementById('inAddress').value = 'ညောင်လေးပင်မြို့';
         document.getElementById('inSchoolAddr').value = 'မြို့မ ၁ ရပ်ကွက်၊ ဘုရားကြီးလမ်း၊ ညောင်လေးပင်မြို့၊ ပဲခူးတိုင်းဒေသကြီး။';
         document.getElementById('inSign').value = 'ကျောင်းအုပ်လက်မှတ်';
+        document.getElementById('inDesign').value = 'classic';
+        stretchInput.value = '1.15';
+        applyDesignPreset();
+        stretchInput.dispatchEvent(new Event('input'));
         bindings.forEach(([inputId]) => document.getElementById(inputId).dispatchEvent(new Event('input')));
     }
 
@@ -602,13 +749,12 @@
     function updateCardScale() {
         const stage = document.getElementById('cardStage');
         const scaler = document.getElementById('cardScaler');
-        const card = document.getElementById('studentCard');
         const baseWidth = 384;
         const available = Math.max(220, stage.clientWidth - 12);
         const scale = Math.min(1.35, available / baseWidth);
 
         scaler.style.setProperty('--card-scale', scale);
-        card.style.setProperty('--card-scale', scale);
+        cardEl.style.setProperty('--card-scale', scale);
         document.getElementById('scaleLabel').textContent = `Fit: ${Math.round(scale * 100)}%`;
     }
 
@@ -626,7 +772,6 @@
     async function exportCard(type) {
         const btnPng = document.getElementById('btnPng');
         const btnPdf = document.getElementById('btnPdf');
-        const card = document.getElementById('studentCard');
         const studentName = (document.getElementById('inName').value || 'student-card').trim();
 
         if (typeof html2canvas === 'undefined') {
@@ -638,30 +783,19 @@
         btnPdf.disabled = true;
         setStatus(type === 'png' ? 'PNG ဖန်တီးနေပါတယ်...' : 'PDF ဖန်တီးနေပါတယ်...');
 
-        const prevTransform = card.style.transform;
-        card.style.transform = 'none';
+        const prevTransform = cardEl.style.transform;
+        cardEl.style.transform = 'none';
 
         try {
             if (document.fonts && document.fonts.ready) {
                 await document.fonts.ready;
-                await Promise.allSettled([
-                    document.fonts.load('800 16px "Noto Sans Myanmar"'),
-                    document.fonts.load('700 14px "Noto Sans Myanmar"')
-                ]);
             }
 
-            const canvas = await html2canvas(card, {
+            const canvas = await html2canvas(cardEl, {
                 scale: 3,
                 useCORS: true,
                 allowTaint: true,
-                backgroundColor: '#fcf8eb',
-                onclone: (clonedDoc) => {
-                    clonedDoc.querySelectorAll('.main-name, .sub-name').forEach((el) => {
-                        el.style.fontFamily = '"Noto Sans Myanmar", sans-serif';
-                        el.style.letterSpacing = '0px';
-                        el.style.textShadow = 'none';
-                    });
-                }
+                backgroundColor: bgColorInput.value || '#fcf8eb'
             });
 
             if (type === 'png') {
@@ -669,32 +803,26 @@
                 a.download = `${studentName}-4x2.5-card.png`;
                 a.href = canvas.toDataURL('image/png');
                 a.click();
-                setStatus('PNG ဒေါင်းလုဒ်ပြီးပါပြီ။ (Header ဖောင့်ပျက်နေရင် Color Print ကို သုံးပါ)');
+                setStatus('PNG ဒေါင်းလုဒ်ပြီးပါပြီ။');
             } else {
                 if (!window.jspdf || !window.jspdf.jsPDF) {
                     setStatus('PDF Library မပွင့်သေးပါ။ Color Print မှ Save as PDF ရွေးပါ။', true);
                     return;
                 }
                 const { jsPDF } = window.jspdf;
-                const pdf = new jsPDF({
-                    orientation: 'landscape',
-                    unit: 'in',
-                    format: [2.5, 4]
-                });
-                const imgData = canvas.toDataURL('image/png');
-                pdf.addImage(imgData, 'PNG', 0, 0, 4, 2.5);
+                const pdf = new jsPDF({ orientation: 'landscape', unit: 'in', format: [2.5, 4] });
+                pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, 4, 2.5);
                 pdf.save(`${studentName}-4x2.5-card.pdf`);
-                setStatus('PDF ဒေါင်းလုဒ်ပြီးပါပြီ။ (Header ဖောင့်ပျက်နေရင် Color Print ကို သုံးပါ)');
+                setStatus('PDF ဒေါင်းလုဒ်ပြီးပါပြီ။');
             }
         } catch (err) {
             setStatus('Export မအောင်မြင်ပါ။ "Color Print" မှ Save as PDF ကို သုံးပါ။', true);
         } finally {
-            card.style.transform = prevTransform;
+            cardEl.style.transform = prevTransform;
             btnPng.disabled = false;
             btnPdf.disabled = false;
         }
     }
 </script>
-
 </body>
 </html>
